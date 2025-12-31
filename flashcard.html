@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcard Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      background: #ffffff;
+      width: 400px;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .card {
+      background: #eef2f7;
+      padding: 20px;
+      border-radius: 10px;
+      min-height: 100px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+      margin: 5px;
+    }
+
+    button:hover {
+      background: #1e40af;
+    }
+
+    .controls {
+      text-align: center;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    .danger {
+      background: #dc2626;
+    }
+
+    .danger:hover {
+      background: #991b1b;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+    <h2>Flashcard Generator</h2>
+
+    <div class="card" id="cardText">No flashcards yet</div>
+
+    <div class="controls">
+      <button onclick="showAnswer()">Show Answer</button><br />
+      <button onclick="prevCard()">Previous</button>
+      <button onclick="nextCard()">Next</button>
+    </div>
+
+    <hr />
+
+    <h3>Add / Edit Flashcard</h3>
+    <input type="text" id="question" placeholder="Enter question" />
+    <textarea id="answer" placeholder="Enter answer"></textarea>
+
+    <button onclick="addCard()">Add Card</button>
+    <button onclick="editCard()">Edit Card</button>
+    <button class="danger" onclick="deleteCard()">Delete Card</button>
+  </div>
+
+  <script>
+    let flashcards = [];
+    let currentIndex = 0;
+    let showingAnswer = false;
+
+    function updateCard() {
+      if (flashcards.length === 0) {
+        document.getElementById("cardText").innerText = "No flashcards yet";
+        return;
+      }
+      showingAnswer = false;
+      document.getElementById("cardText").innerText = flashcards[currentIndex].question;
+      document.getElementById("question").value = flashcards[currentIndex].question;
+      document.getElementById("answer").value = flashcards[currentIndex].answer;
+    }
+
+    function showAnswer() {
+      if (flashcards.length === 0) return;
+      document.getElementById("cardText").innerText = showingAnswer
+        ? flashcards[currentIndex].question
+        : flashcards[currentIndex].answer;
+      showingAnswer = !showingAnswer;
+    }
+
+    function nextCard() {
+      if (flashcards.length === 0) return;
+      currentIndex = (currentIndex + 1) % flashcards.length;
+      updateCard();
+    }
+
+    function prevCard() {
+      if (flashcards.length === 0) return;
+      currentIndex = (currentIndex - 1 + flashcards.length) % flashcards.length;
+      updateCard();
+    }
+
+    function addCard() {
+      const q = document.getElementById("question").value;
+      const a = document.getElementById("answer").value;
+      if (q === "" || a === "") return alert("Please enter both question and answer");
+      flashcards.push({ question: q, answer: a });
+      currentIndex = flashcards.length - 1;
+      updateCard();
+      document.getElementById("question").value = "";
+      document.getElementById("answer").value = "";
+    }
+
+    function editCard() {
+      if (flashcards.length === 0) return;
+      flashcards[currentIndex].question = document.getElementById("question").value;
+      flashcards[currentIndex].answer = document.getElementById("answer").value;
+      updateCard();
+    }
+
+    function deleteCard() {
+      if (flashcards.length === 0) return;
+      flashcards.splice(currentIndex, 1);
+      currentIndex = Math.max(0, currentIndex - 1);
+      updateCard();
+    }
+  </script>
+
+</body>
+</html>
